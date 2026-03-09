@@ -279,6 +279,15 @@ class Stay < ApplicationRecord
       normalized == "UNITEDSTATES" || normalized == "UNITEDSTATESOFAMERICA"
   end
 
+  # Returns location display string: "City, State" for US stays, "City, Country" for international
+  def location_display
+    if us_country?
+      [city, state].compact.join(", ")
+    else
+      [city, country].compact.join(", ")
+    end
+  end
+
   private
 
   def set_default_title

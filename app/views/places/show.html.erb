@@ -310,7 +310,7 @@
           <h3 class="text-sm font-medium text-brown-light uppercase tracking-wide mb-3">Nearby Stay</h3>
           <%= link_to stay_path(@stay), class: "group block" do %>
             <p class="font-semibold text-brown group-hover:text-sage-dark transition-colors"><%= @stay.title %></p>
-            <p class="text-sm text-brown-light mt-1"><%= [@stay.city, @stay.country].compact.join(', ') %></p>
+            <p class="text-sm text-brown-light mt-1"><%= @stay.location_display %></p>
             <% if @stay.check_in.present? && @stay.check_out.present? %>
               <p class="text-xs text-taupe mt-1"><%= @stay.check_in.strftime('%b %d') %> - <%= @stay.check_out.strftime('%b %d, %Y') %></p>
             <% end %>
