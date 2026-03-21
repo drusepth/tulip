@@ -17,7 +17,7 @@ class TimelineBar extends StatelessWidget {
   Color get _backgroundColor {
     if (item.stay == null) return TulipColors.taupe;
 
-    switch (item.stay!.status) {
+    switch (item.stay!.computedStatus) {
       case 'upcoming':
         return TulipColors.sage;
       case 'current':
