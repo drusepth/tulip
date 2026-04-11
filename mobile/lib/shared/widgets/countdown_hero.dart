@@ -45,10 +45,17 @@ class _CountdownHeroState extends State<CountdownHero> {
   void _updateCountdown() {
     if (widget.nextTrip?.checkIn != null) {
       final now = DateTime.now();
-      final checkIn = widget.nextTrip!.checkIn!;
-      if (checkIn.isAfter(now)) {
+      // Use date-only comparison to avoid timezone mismatch between
+      // UTC-parsed checkIn and local DateTime.now().
+      final today = DateTime(now.year, now.month, now.day);
+      final checkInDate = DateTime(
+        widget.nextTrip!.checkIn!.year,
+        widget.nextTrip!.checkIn!.month,
+        widget.nextTrip!.checkIn!.day,
+      );
+      if (checkInDate.isAfter(today)) {
         setState(() {
-          _timeUntilTrip = checkIn.difference(now);
+          _timeUntilTrip = checkInDate.difference(today);
         });
       }
     }
@@ -288,7 +295,13 @@ class _CountdownHeroState extends State<CountdownHero> {
     int totalDays = stay.durationDays;
 
     if (stay.checkIn != null) {
-      dayNumber = now.difference(stay.checkIn!).inDays + 1;
+      // Use date-only arithmetic to avoid timezone mismatch.
+      // checkIn is parsed as UTC midnight from a date-only string, while
+      // DateTime.now() is local time. Comparing raw timestamps causes the
+      // day count to be off by 1 for users west of UTC late in the day.
+      final today = DateTime(now.year, now.month, now.day);
+      final checkInDate = DateTime(stay.checkIn!.year, stay.checkIn!.month, stay.checkIn!.day);
+      dayNumber = today.difference(checkInDate).inDays + 1;
     }
 
     final progress = totalDays > 0 ? dayNumber / totalDays : 0.0;
