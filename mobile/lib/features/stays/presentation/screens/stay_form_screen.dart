@@ -471,15 +471,12 @@ class _StayFormScreenState extends ConsumerState<StayFormScreen> {
                         ),
                       ],
                     ),
-                    child: SafeArea(
-                      top: false,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: TulipButton(
-                          onPressed: formState.isLoading ? null : _handleSave,
-                          isLoading: formState.isLoading,
-                          label: isEditing ? 'Save Changes' : 'Create Stay',
-                        ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: TulipButton(
+                        onPressed: formState.isLoading ? null : _handleSave,
+                        isLoading: formState.isLoading,
+                        label: isEditing ? 'Save Changes' : 'Create Stay',
                       ),
                     ),
                   ),
