@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/geocoding/nominatim_service.dart';
 import '../../../../shared/constants/tulip_colors.dart';
 import '../../../../shared/constants/tulip_text_styles.dart';
 import '../../../../shared/widgets/tulip_button.dart';
@@ -22,6 +23,7 @@ class StayFormScreen extends ConsumerStatefulWidget {
 class _StayFormScreenState extends ConsumerState<StayFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
+  final _fullAddressController = TextEditingController();
   final _addressController = TextEditingController();
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
@@ -37,6 +39,8 @@ class _StayFormScreenState extends ConsumerState<StayFormScreen> {
   String? _stayType;
   bool _booked = false;
   bool _isLoading = false;
+  bool _isParsing = false;
+  String? _parseStatus;
 
   static const _stayTypes = [
     ('airbnb', 'Airbnb'),
@@ -96,6 +100,7 @@ class _StayFormScreenState extends ConsumerState<StayFormScreen> {
   @override
   void dispose() {
     _titleController.dispose();
+    _fullAddressController.dispose();
     _addressController.dispose();
     _cityController.dispose();
     _stateController.dispose();
@@ -197,6 +202,42 @@ class _StayFormScreenState extends ConsumerState<StayFormScreen> {
     }
   }
 
+  Future<void> _parseAddress() async {
+    final query = _fullAddressController.text.trim();
+    if (query.isEmpty) return;
+
+    setState(() {
+      _isParsing = true;
+      _parseStatus = null;
+    });
+
+    final result = await NominatimService.parseAddress(query);
+
+    if (!mounted) return;
+
+    if (result == null) {
+      setState(() {
+        _isParsing = false;
+        _parseStatus = 'Could not find that address. Try being more specific, or fill in the fields below.';
+      });
+      return;
+    }
+
+    setState(() {
+      if (result.address != null) _addressController.text = result.address!;
+      if (result.city != null) _cityController.text = result.city!;
+      if (result.state != null) _stateController.text = result.state!;
+      if (result.country != null) _countryController.text = result.country!;
+      _isParsing = false;
+      _parseStatus = 'Fields filled! Review and adjust if needed.';
+    });
+
+    // Clear the success message after a few seconds
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _parseStatus = null);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final formState = ref.watch(stayFormProvider);
@@ -284,11 +325,75 @@ class _StayFormScreenState extends ConsumerState<StayFormScreen> {
 
                             // Location Section
                             Text('Location', style: TulipTextStyles.heading3),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Paste a full address or fill in the fields below',
+                              style: TulipTextStyles.caption,
+                            ),
                             const SizedBox(height: 12),
 
+                            // Paste full address field
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Expanded(
+                                  child: TulipTextField(
+                                    controller: _fullAddressController,
+                                    label: 'Paste Full Address',
+                                    hint: 'e.g. 123 Carrer de Mallorca, Barcelona, Spain',
+                                    textInputAction: TextInputAction.search,
+                                    onFieldSubmitted: (_) => _parseAddress(),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 2),
+                                  child: SizedBox(
+                                    height: 48,
+                                    child: TextButton.icon(
+                                      onPressed: _isParsing ? null : _parseAddress,
+                                      icon: _isParsing
+                                          ? const SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: TulipColors.sage,
+                                              ),
+                                            )
+                                          : const Icon(Icons.search, size: 18),
+                                      label: const Text('Look up'),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: TulipColors.sageDark,
+                                        backgroundColor: TulipColors.sageLight,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (_parseStatus != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  _parseStatus!,
+                                  style: TulipTextStyles.caption.copyWith(
+                                    color: _parseStatus!.contains('Fields filled')
+                                        ? TulipColors.sageDark
+                                        : TulipColors.roseDark,
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 16),
+
+                            // Individual location fields
                             TulipTextField(
                               controller: _addressController,
-                              label: 'Address',
+                              label: 'Street Address',
                               hint: 'Street address (optional)',
                             ),
                             const SizedBox(height: 16),

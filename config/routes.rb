@@ -73,6 +73,9 @@ Rails.application.routes.draw do
       # Invite acceptance
       post "invites/:token/accept", to: "invites#accept"
 
+      # Address parsing
+      post "addresses/parse", to: "addresses#parse"
+
       # Destinations
       get "destinations", to: "destinations#index"
 
