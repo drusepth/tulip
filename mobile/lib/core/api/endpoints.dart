@@ -69,6 +69,9 @@ class Endpoints {
   // Invites
   static String acceptInvite(String token) => '/api/v1/invites/$token/accept';
 
+  // Address parsing
+  static const String addressParse = '/api/v1/addresses/parse';
+
   // Destinations
   static const String destinations = '/api/v1/destinations';
 
