@@ -38,8 +38,15 @@ ThemeData tulipTheme() {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(9999),
         ),
-        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         elevation: 0,
+        shadowColor: TulipColors.sageDark.withValues(alpha: 0.3),
+      ).copyWith(
+        elevation: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.pressed)) return 2;
+          if (states.contains(WidgetState.disabled)) return 0;
+          return 1;
+        }),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(

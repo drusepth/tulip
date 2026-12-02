@@ -40,6 +40,8 @@ class TulipButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         backgroundColor: backgroundColor ?? TulipColors.sage,
         foregroundColor: textColor ?? Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+        textStyle: TulipTextStyles.button.copyWith(fontSize: 17, letterSpacing: 0.3),
       ),
       child: _buildChild(),
     );

@@ -460,17 +460,24 @@ class _StayFormScreenState extends ConsumerState<StayFormScreen> {
                   ),
                   // Save Button
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border(
-                        top: BorderSide(color: TulipColors.taupeLight),
-                      ),
+                      color: TulipColors.cream,
+                      boxShadow: [
+                        BoxShadow(
+                          color: TulipColors.taupe.withValues(alpha: 0.15),
+                          blurRadius: 12,
+                          offset: const Offset(0, -4),
+                        ),
+                      ],
                     ),
-                    child: TulipButton(
-                      onPressed: formState.isLoading ? null : _handleSave,
-                      isLoading: formState.isLoading,
-                      label: isEditing ? 'Save Changes' : 'Create Stay',
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: TulipButton(
+                        onPressed: formState.isLoading ? null : _handleSave,
+                        isLoading: formState.isLoading,
+                        label: isEditing ? 'Save Changes' : 'Create Stay',
+                      ),
                     ),
                   ),
                 ],
